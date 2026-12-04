@@ -7,6 +7,7 @@ MAX_MISTAKES = 3
 class Puzzle:
     """Second dataclass: one puzzle in the game.
     (Named Puzzle, not Page, because Drafter already has its own Page class.)"""
+    title: str
     prompt: str
     answer: str
     hints: list[str]
@@ -27,14 +28,16 @@ def new_puzzles() -> list[Puzzle]:
     """Builds a fresh list of puzzles. Used at startup and on every restart,
     so we never need a global list that gets changed."""
     return [
-        Puzzle("The more of me there is, the less you can see. What am I?",
-       "darkness", [], 0, 0, False),
-        Puzzle("Where am I?","R!GHT H3RE", [], 0, 0, False),
-        Puzzle("What is my name?",
+        Puzzle("Puzzle 1: The Riddle", "The more of me there is, the less you can see. What am I?",
+       "darkness", ["It is something you can't see, but it surrounds you at night.",
+ "It is the opposite of light."], 0, 0, False),
+        Puzzle("Puzzle 2: Odd One Out", "Where am I?","R!GHT H3RE", [], 0, 0, False),
+        Puzzle("Puzzle 3: MY NAME.", "What is my name?",
                "aranea",
                ["I have eight legs.",
                 "I spin webs of chaos.",
-                "My name is Latin for what I am."],
+                "My name is Latin for what I am.", "It starts and ends with the letter 'A'.",
+                "It ends with '...ea'"],
                0, 0, False)
         ]
 
@@ -71,14 +74,19 @@ def intro_page(state: State) -> Page:
         Button("Yes", "start")
     ])
 
+def title_banner(puzzle: Puzzle) -> Div:
+    return Div(puzzle.title, style_font_size="32px", style_font_weight="bold")
+
 def riddle_page(state: State) -> Page:
     puzzle = current_puzzle(state)
     return Page(state, [
+        title_banner(puzzle),
         mistake_bar(state),
         progress_text(state),
         puzzle.prompt,
         TextBox("answer"),
         Button("Submit", "submit"),
+        Button("Hint", "hint"),
         state.message,
     ])
 
@@ -87,6 +95,7 @@ def odd_one_out_page(state: State) -> Page:
     options = ["R1GHT H3RE", "R1GHT H3RE", "R1GHT H3RE", "R1GHT H3RE",
 "R1GHT H3RE", "R1GHT H3RE", "R!GHT H3RE", "R1GHT H3RE"]
     return Page(state, [
+        title_banner(puzzle),
         mistake_bar(state),
         progress_text(state),
         puzzle.prompt,
@@ -99,6 +108,7 @@ def odd_one_out_page(state: State) -> Page:
 def name_page(state: State) -> Page:
     puzzle = current_puzzle(state)
     return Page(state, [
+        title_banner(puzzle),
         mistake_bar(state),
         progress_text(state),
         puzzle.prompt,
@@ -110,11 +120,17 @@ def name_page(state: State) -> Page:
 
 def win_page(state: State) -> Page:
     content = [
-        "🕷",
-        "Your faith is strong, player. You win... for now."
+        Image("spider.png.png",
+              style_display="block",
+              style_margin_left="auto",
+              style_margin_right="auto",
+              style_height="60vh",
+              style_width="auto",
+              style_image_rendering="pixelated"),
+        Div("Your faith is strong, player. You win... for now.")
     ]
     for puzzle in state.puzzles:
-        line = puzzle.prompt + " - " + str(puzzle.attempts) + "attempt(s)"
+        line = puzzle.title + " - " + str(puzzle.attempts) + "attempt(s)"
         if puzzle.hints_given > 0:
             line += ", " + str(puzzle.hints_given) + " hint(s) used"
             content.append(line)
@@ -217,7 +233,7 @@ def hint(state: State) -> Page:
     if puzzle.hints_given < len(puzzle.hints):
         puzzle.hints_given += 1
         
-    content = ["Hints so far:"]
+    content = [title_banner(puzzle), "Hints so far:"]
     for hint_text in puzzle.hints[:puzzle.hints_given]:
         content.append("- " + hint_text)
     if puzzle.hints_given >= len(puzzle.hints):
@@ -241,7 +257,7 @@ set_site_information(
     description="A trial-and-error puzzle game. Solve three puzzles, before you give in to insanity.",
     sources=["Drafter documentation", "Anthropic's Claude (AI assistant)"],
     planning=["CS1 Final Project 1_Design.pdf", "CS1 Final Project 0_Pick a Problem"],
-    links=[https://javerror-404.github.io/the-parasite-s-game/]
+    links=["https://javerror-404.github.io/the-parasite-s-game/"]
     )
 
 set_website_title("The Parasite's Game")
